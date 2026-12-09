@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VruDhi – Rural Employment & Migration Reduction System</title>
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2a1f;--mute:#5d6b5d;--line:#dcd8c9;--brand:#2f6b3a;--brandink:#fff;--accent:#d98a1f;--soft:#e7f0e2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#151a15;--card:#1e251e;--ink:#eaf0e6;--mute:#a3b0a0;--line:#313b30;--brand:#6dbb7a;--brandink:#10200f;--accent:#f0aa4a;--soft:#243324}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#151a15;--card:#1e251e;--ink:#eaf0e6;--mute:#a3b0a0;--line:#313b30;--brand:#6dbb7a;--brandink:#10200f;--accent:#f0aa4a;--soft:#243324}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--brand);color:var(--brandink);padding:18px 16px}
+header h1{margin:0;font-size:1.35rem}header p{margin:2px 0 0;opacity:.9;font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:20px;font:inherit;cursor:pointer}
+nav button.on{background:var(--brand);color:var(--brandink);border-color:var(--brand)}
+main{max-width:900px;margin:0 auto;padding:14px 12px 40px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h3{margin:0 0 4px;font-size:1.05rem}
+.meta{color:var(--mute);font-size:.88rem}
+.tag{display:inline-block;background:var(--soft);color:var(--ink);border-radius:10px;padding:1px 9px;font-size:.78rem;margin:6px 4px 0 0}
+.match{color:var(--accent);font-weight:600;font-size:.85rem}
+.btn{margin-top:10px;background:var(--brand);color:var(--brandink);border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.alt{background:transparent;color:var(--brand);border:1px solid var(--brand)}.acts{display:flex;gap:6px;flex-wrap:wrap}.acts .btn{margin-top:8px;padding:6px 10px;font-size:.85rem;text-decoration:none;display:inline-block}.btn.wa{background:#25D366;color:#073b1a}.row>.mic{flex:0 0 auto;min-width:0;width:auto;padding:9px 14px}
+label{display:block;font-size:.88rem;color:var(--mute);margin:10px 0 3px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row>*{flex:1;min-width:140px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px}
+.stat b{display:block;font-size:1.7rem;color:var(--brand)}
+.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--accent)}
+.note{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:.9rem;margin-bottom:12px}
+h2{font-size:1.15rem;margin:6px 0 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>🌾 VruDhi</h1><p>Rural Employment &amp; Migration Reduction System – work, skills and support, close to home</p><a class="btn wa" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text=Check%20out%20VruDhi%20%E2%80%93%20local%20jobs%2C%20skill%20training%20and%20self-help%20groups%20for%20villagers">💬 Share VruDhi on WhatsApp</a></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<script>
+var SKILLS=["Farming","Tailoring","Driving","Masonry","Electrical","Computer basics","Dairy","Handicrafts","Cooking","Retail"];
+var jobs=[
+{id:1,title:"Dairy Collection Assistant",org:"Sri Lakshmi Milk Cooperative",village:"Mulugu",cat:"Dairy",pay:"₹11,000/month",skills:["Dairy","Retail"]},
+{id:2,title:"Tailoring Unit Operator",org:"Mahila Stitch SHG",village:"Siddipet",cat:"Tailoring",pay:"₹9,500/month + piece rate",skills:["Tailoring"]},
+{id:3,title:"Solar Pump Technician Helper",org:"AgriPower Services",village:"Medak",cat:"Electrical",pay:"₹13,000/month",skills:["Electrical","Farming"]},
+{id:4,title:"Village Delivery Rider",org:"Kisan Mart",village:"Mulugu",cat:"Driving",pay:"₹450/day",skills:["Driving"]},
+{id:5,title:"Construction Mason (PMAY houses)",org:"Gram Panchayat Works",village:"Sangareddy",cat:"Masonry",pay:"₹700/day",skills:["Masonry"]},
+{id:6,title:"Common Service Centre Operator",org:"Digital Seva CSC",village:"Siddipet",cat:"Computer basics",pay:"₹10,000/month",skills:["Computer basics"]},
+{id:7,title:"Mid-day Meal Cook",org:"Zilla Parishad School",village:"Medak",cat:"Cooking",pay:"₹6,000/month",skills:["Cooking"]},
+{id:8,title:"Handicraft Packer &amp; Seller",org:"Pochampally Weavers SHG",village:"Yadadri Bhuvanagiri",cat:"Handicrafts",pay:"₹8,500/month",skills:["Handicrafts","Retail"]}];
+var courses=[
+{id:1,name:"Basic Computer &amp; Digital Payments",centre:"DDU-GKY Centre, Siddipet",dur:"3 months",cost:"Free",skill:"Computer basics"},
+{id:2,name:"Industrial Sewing Machine Operator",centre:"RSETI Medak",dur:"45 days",cost:"Free (stipend)",skill:"Tailoring"},
+{id:3,name:"Solar Pump Installation &amp; Repair",centre:"ITI Sangareddy",dur:"2 months",cost:"₹1,500",skill:"Electrical"},
+{id:4,name:"Dairy Farm Management",centre:"KVK Mulugu",dur:"1 month",cost:"Free",skill:"Dairy"},
+{id:5,name:"Masonry &amp; Bar Bending",centre:"Skill Hub Narayankhed",dur:"2 months",cost:"Free",skill:"Masonry"}];
+var groups=[
+{name:"Mahila Stitch SHG",type:"Self-help group",village:"Siddipet",about:"22 women making uniforms. Needs 4 trained operators.",members:22},
+{name:"Pochampally Weavers SHG",type:"Self-help group",village:"Yadadri Bhuvanagiri",about:"Handloom products sold online and at fairs.",members:35},
+{name:"Kisan Mart",type:"Small business",village:"Mulugu",about:"Village store supplying seeds, fertiliser and groceries.",members:6},
+{name:"Sri Lakshmi Milk Cooperative",type:"Cooperative",village:"Mulugu",about:"Collects milk from 140 families daily.",members:140},
+{name:"Digital Seva CSC",type:"Small business",village:"Siddipet",about:"Government services, bill payments, banking agent.",members:3}];
+var VILLAGES=["Adilabad","Bhadradri Kothagudem","Hanumakonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Kumuram Bheem Asifabad","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Rangareddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"];
+var S={tab:"jobs",profile:null,apps:[],enrol:[],vf:"",cf:"",q:""};
+S.phone=null;S.otp=null;S.step="phone";S.tmp="";var DEMO_OTP=true,otpExp=0,otpTries=0;
+function loadUser(p){S.profile=null;S.apps=[];S.enrol=[];try{var o=JSON.parse(localStorage.getItem("vrudhi:u:"+p));if(o){S.profile=o.profile;S.apps=o.apps||[];S.enrol=o.enrol||[]}}catch(e){}}
+try{var sj=localStorage.getItem("vrudhi:jobs");if(sj)jobs=JSON.parse(sj).filter(function(j){return j.id>1000}).concat(jobs);var sp=localStorage.getItem("vrudhi:session");if(sp&&/^\d{10}$/.test(sp)){S.phone=sp;loadUser(sp)}}catch(e){}
+function save(){try{if(S.phone)localStorage.setItem("vrudhi:u:"+S.phone,JSON.stringify({profile:S.profile,apps:S.apps,enrol:S.enrol}));localStorage.setItem("vrudhi:jobs",JSON.stringify(jobs.filter(function(j){return j.id>1000})))}catch(e){}}
+var LANG="en-IN";
+var DONE={"en-IN":" jobs found","te-IN":" ఉద్యోగాలు దొరికాయి","hi-IN":" नौकरियां मिलीं"};
+var KW={"డైరీ":"Dairy","పాడి":"Dairy","టైలరింగ్":"Tailoring","కుట్టు":"Tailoring","డ్రైవర్":"Driving","తాపీ":"Masonry","ఎలక్ట్రీషియన్":"Electrical","కంప్యూటర్":"Computer basics","వ్యవసాయం":"Farming","వంట":"Cooking","హస్తకళలు":"Handicrafts","दूध":"Dairy","सिलाई":"Tailoring","ड्राइवर":"Driving","राजमिस्त्री":"Masonry","बिजली":"Electrical","कंप्यूटर":"Computer basics","खेती":"Farming","खाना":"Cooking","दुकान":"Retail","हस्तशिल्प":"Handicrafts"};
+function plain(s){var d=document.createElement("div");d.textContent=String(s);return d.textContent}
+function waLink(t,p){return "https://wa.me/"+(p||"")+"?text="+encodeURIComponent(t)}
+function mapLink(q){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q)}
+function ytLink(q){return "https://www.youtube.com/results?search_query="+encodeURIComponent(q)}
+function say(t,l){try{var u=new SpeechSynthesisUtterance(t);u.lang=l||LANG;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("Voice is not supported on this device")}}
+function listen(cb){var R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("Voice input is not supported in this browser");return}var r=new R();r.lang=LANG;r.onstart=function(){toast("Listening…")};r.onresult=function(e){cb(e.results[0][0].transcript)};r.onerror=function(){toast("Could not hear you, please try again")};try{r.start()}catch(e){}}
+function voiceSearch(t){var l=t.toLowerCase(),f=false;S.q="";S.cf="";S.vf="";
+ SKILLS.forEach(function(k){if(l.indexOf(k.toLowerCase())>-1){S.cf=k;f=true}});
+ for(var w in KW){if(l.indexOf(w)>-1){S.cf=KW[w];f=true}}
+ VILLAGES.forEach(function(v){if(l.indexOf(v.toLowerCase())>-1){S.vf=v;f=true}});
+ if(!f)S.q=t;S.tab="jobs";render();toast(t);say(document.querySelectorAll("[data-a]").length+DONE[LANG])}
+function learnView(){return '<div class="note">Free video lessons on YouTube. Pick your language.</div><div class="grid">'+SKILLS.map(function(k){var q=k+" training";return '<div class="card"><h3>'+k+'</h3><div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+ytLink(q+" for beginners")+'">▶ English</a><a class="btn" target="_blank" rel="noopener" href="'+ytLink(q+" Telugu")+'">▶ తెలుగు</a><a class="btn" target="_blank" rel="noopener" href="'+ytLink(q+" Hindi")+'">▶ हिन्दी</a></div></div>'}).join("")+'</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="toast show";setTimeout(function(){t.className="toast"},2200)}
+var TABS=[["jobs","Jobs"],["train","Training"],["groups","Businesses & SHGs"],["learn","Videos"],["post","Post a job"],["me","My profile"],["impact","Impact"],["out","Logout"]];
+function nav(){document.getElementById("nav").innerHTML=TABS.map(function(t){return '<button class="'+(S.tab===t[0]?"on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("");
+ document.querySelectorAll("#nav button").forEach(function(b){b.onclick=function(){if(b.dataset.t==="out"){S.phone=null;S.profile=null;S.apps=[];S.enrol=[];S.step="phone";S.tmp="";S.tab="jobs";try{localStorage.removeItem("vrudhi:session")}catch(e){}render();return}S.tab=b.dataset.t;render()}})}
+function score(j){if(!S.profile)return 0;var m=j.skills.filter(function(s){return S.profile.skills.indexOf(s)>-1}).length;var sc=Math.round(m/j.skills.length*70);if(j.village===S.profile.village)sc+=30;return sc}
+function jobsView(){
+ var list=jobs.filter(function(j){return(!S.vf||j.village===S.vf)&&(!S.cf||j.cat===S.cf)&&(!S.q||(j.title+j.org).toLowerCase().indexOf(S.q.toLowerCase())>-1)});
+ if(S.profile)list=list.slice().sort(function(a,b){return score(b)-score(a)});
+ var h='<div class="row"><input id="q" placeholder="Search or tap the mic" value="'+esc(S.q)+'"><button class="btn alt mic" id="mic" title="Speak" style="margin:0">🎤</button><select id="lg"><option value="en-IN"'+(LANG==="en-IN"?" selected":"")+'>English</option><option value="te-IN"'+(LANG==="te-IN"?" selected":"")+'>తెలుగు</option><option value="hi-IN"'+(LANG==="hi-IN"?" selected":"")+'>हिन्दी</option></select><select id="vf"><option value="">All 33 districts</option>'+VILLAGES.map(function(v){return'<option'+(S.vf===v?" selected":"")+'>'+v+'</option>'}).join("")+'</select><select id="cf"><option value="">All categories</option>'+SKILLS.map(function(v){return'<option'+(S.cf===v?" selected":"")+'>'+v+'</option>'}).join("")+'</select></div>';
+ if(!S.profile)h+='<div class="note">Create your profile to see jobs ranked by how well they match your skills and village.</div>';
+ h+='<div class="grid">'+list.map(function(j){var ap=S.apps.indexOf(j.id)>-1,sc=score(j);
+  return '<div class="card"><h3>'+esc(j.title)+'</h3><div class="meta">'+esc(j.org)+' · '+esc(j.village)+'</div><div>'+j.skills.map(function(s){return'<span class="tag">'+esc(s)+'</span>'}).join("")+'</div><p class="meta">'+esc(j.pay)+'</p>'+(S.profile?'<div class="match">'+sc+'% match</div>':"")+'<div class="acts"><button class="btn" data-a="'+j.id+'"'+(ap?" disabled":"")+'>'+(ap?"Applied ✓":"Apply")+'</button>'+(j.wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink("Hello, I am interested in the job: "+plain(j.title)+" at "+plain(j.org),j.wa)+'">💬 Chat</a>':'')+'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink("Job on VruDhi: "+plain(j.title)+", "+plain(j.org)+", "+plain(j.village)+". Pay: "+plain(j.pay))+'">💬 Share</a><a class="btn alt" target="_blank" rel="noopener" href="'+mapLink(plain(j.org)+", "+plain(j.village)+", Telangana")+'">📍 Map</a><button class="btn alt" data-s="'+j.id+'">🔊 Listen</button></div></div>'}).join("")+'</div>';
+ if(!list.length)h+='<p class="meta">No openings here yet. Employers, SHGs and panchayats in this district can add one under Post a job.</p>';
+ return h}
+function trainView(){
+ var gap=S.profile?'<div class="note">Courses matching your skills are shown first.</div>':'';
+ var list=courses.slice().sort(function(a,b){var f=function(c){return S.profile&&S.profile.skills.indexOf(c.skill)>-1?0:1};return f(a)-f(b)});
+ return gap+'<p><a class="btn alt" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="'+mapLink("skill training centre near me")+'">📍 Training centres near me</a></p><div class="grid">'+list.map(function(c){var e=S.enrol.indexOf(c.id)>-1;
+  return '<div class="card"><h3>'+c.name+'</h3><div class="meta">'+c.centre+'</div><span class="tag">'+c.skill+'</span><span class="tag">'+c.dur+'</span><span class="tag">'+c.cost+'</span><div class="acts"><button class="btn" data-e="'+c.id+'"'+(e?" disabled":"")+'>'+(e?"Enrolled ✓":"Enrol")+'</button><a class="btn alt" target="_blank" rel="noopener" href="'+ytLink(plain(c.name)+" training")+'">▶ Videos</a><a class="btn alt" target="_blank" rel="noopener" href="'+mapLink(plain(c.centre))+'">📍 Map</a><a class="btn wa" target="_blank" rel="noopener" href="'+waLink("Free training on VruDhi: "+plain(c.name)+" at "+plain(c.centre)+", "+c.dur+", "+c.cost)+'">💬 Share</a><button class="btn alt" data-sc="'+c.id+'">🔊 Listen</button></div></div>'}).join("")+'</div>'}
+function groupsView(){return '<div class="grid">'+groups.map(function(g){return '<div class="card"><h3>'+g.name+'</h3><div class="meta">'+g.type+' · '+g.village+' · '+g.members+' members</div><p>'+g.about+'</p><div class="acts"><button class="btn alt" data-g="'+esc(g.name)+'">Request to connect</button><a class="btn wa" target="_blank" rel="noopener" href="'+waLink("Hello "+g.name+", I found you on VruDhi and would like to connect about work opportunities.")+'">💬 WhatsApp</a><a class="btn alt" target="_blank" rel="noopener" href="'+mapLink(g.name+", "+g.village+", Telangana")+'">📍 Map</a></div></div>'}).join("")+'</div>'}
+function postView(){return '<div class="card"><h2>Post a local opportunity</h2><p class="meta">For small businesses, SHGs, cooperatives and panchayats.</p>'+
+ '<label>Job title</label><input id="pt"><label>Organisation</label><input id="po"><label>District</label><select id="pv">'+VILLAGES.map(function(v){return'<option>'+v+'</option>'}).join("")+'</select><label>Main skill needed</label><select id="ps">'+SKILLS.map(function(v){return'<option>'+v+'</option>'}).join("")+'</select><label>Pay</label><input id="pp" placeholder="e.g. ₹9,000/month"><label>WhatsApp number (optional, with 91)</label><input id="pw" inputmode="numeric" placeholder="919876543210"><button class="btn" id="pgo">Publish job</button></div>'}
+function meView(){var p=S.profile||{name:"",village:VILLAGES[0],phone:"",skills:[]};
+ return '<div class="card"><h2>Villager profile</h2><label>Name</label><input id="mn" value="'+esc(p.name)+'"><label>District</label><select id="mv">'+VILLAGES.map(function(v){return'<option'+(p.village===v?" selected":"")+'>'+v+'</option>'}).join("")+'</select><label>Mobile (verified)</label><input id="mp" inputmode="numeric" value="'+esc(S.phone)+'" readonly><label>Skills</label><div id="sk">'+SKILLS.map(function(s){return'<label style="display:inline-flex;gap:6px;align-items:center;width:auto;margin:4px 12px 4px 0;color:var(--ink)"><input type="checkbox" style="width:auto" value="'+s+'"'+(p.skills.indexOf(s)>-1?" checked":"")+'>'+s+'</label>'}).join("")+'</div><button class="btn" id="msv">Save profile</button></div>'}
+function impactView(){
+ var pl=S.apps.length+S.enrol.length*2,goal=10,pct=Math.min(100,pl*10);
+ var byV=VILLAGES.map(function(v){return{v:v,n:jobs.filter(function(j){return j.village===v}).length}}).filter(function(x){return x.n>0});var mx=Math.max.apply(null,byV.map(function(x){return x.n}))||1;
+ return '<div class="stats"><div class="card stat"><b>'+jobs.length+'</b>local openings</div><div class="card stat"><b>'+S.apps.length+'</b>your applications</div><div class="card stat"><b>'+S.enrol.length+'</b>courses enrolled</div><div class="card stat"><b>'+courses.length+'</b>training programmes</div></div>'+
+ '<div class="card"><h2>Stay-local progress</h2><p class="meta">Each application and enrolment moves you closer to a livelihood without leaving your village.</p><div class="bar"><i style="width:'+pct+'%"></i></div><p class="meta">'+pct+'% of your local-livelihood plan</p></div>'+
+ '<div class="card" style="margin-top:12px"><h2>Openings by district</h2>'+byV.map(function(x){return'<div>'+x.v+' · '+x.n+'<div class="bar"><i style="width:'+x.n/mx*100+'%"></i></div></div>'}).join("")+'</div>'}
+function loginView(){var h='<div class="card" style="max-width:420px;margin:20px auto"><h2>Login with mobile number</h2>';
+ if(S.step==="phone"){h+='<p class="meta">Enter your 10-digit mobile number. We will send you a one-time password (OTP).</p><label>Mobile number</label><div style="display:flex;gap:6px"><span class="tag" style="margin:0;align-self:center">+91</span><input id="ph" inputmode="numeric" maxlength="10" placeholder="98765 43210" value="'+esc(S.tmp)+'"></div><button class="btn" id="sendotp">Send OTP</button>'}
+ else{h+='<p class="meta">Enter the 6-digit OTP for +91 '+esc(S.tmp)+'.</p>'+(DEMO_OTP?'<div class="note">Demo mode: no SMS is sent yet. Your OTP is <b>'+S.otp+'</b>.</div>':'')+'<label>OTP</label><input id="otp" inputmode="numeric" maxlength="6" placeholder="6-digit OTP"><div class="acts"><button class="btn" id="verify">Verify &amp; login</button><button class="btn alt" id="chg">Change number</button></div>'}
+ return h+'</div>'}
+function bindLogin(){var $=function(i){return document.getElementById(i)};
+ if($("sendotp"))$("sendotp").onclick=function(){var p=$("ph").value.replace(/\D/g,"");if(!/^[6-9]\d{9}$/.test(p)){toast("Enter a valid 10-digit mobile number");return}S.tmp=p;var rb=new Uint32Array(1);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(rb);else rb[0]=Math.floor(Math.random()*4294967296);S.otp=String(100000+(rb[0]%900000));otpExp=Date.now()+300000;otpTries=0;S.step="otp";render()};
+ if($("verify"))$("verify").onclick=function(){var code=$("otp").value.replace(/\D/g,"");if(Date.now()>otpExp){toast("OTP expired. Please request a new one.");S.step="phone";S.otp=null;render();return}if(++otpTries>5){toast("Too many attempts. Please request a new OTP.");S.step="phone";S.otp=null;render();return}if(code!==S.otp){toast("Incorrect OTP");return}S.phone=S.tmp;S.step="phone";S.otp=null;try{localStorage.setItem("vrudhi:session",S.phone)}catch(e){}loadUser(S.phone);S.tab="me";render()};
+ if($("chg"))$("chg").onclick=function(){S.step="phone";S.otp=null;render()};
+}
+function render(){nav();var app=document.getElementById("app");if(S.tab==="me"&&!S.phone)app.innerHTML=loginView();else if(S.tab==="jobs")app.innerHTML=jobsView();else if(S.tab==="train")app.innerHTML=trainView();else if(S.tab==="groups")app.innerHTML=groupsView();else if(S.tab==="learn")app.innerHTML=learnView();else if(S.tab==="post")app.innerHTML=S.phone?postView():loginView();else if(S.tab==="me")app.innerHTML=meView();else if(S.tab==="impact")app.innerHTML=impactView();bindLogin();bindActions()}
+function bindActions(){var $=function(i){return document.getElementById(i)};
+ if($("q"))$("q").oninput=function(){S.q=this.value;var p=this.selectionStart;render();var q=$("q");q.focus();q.setSelectionRange(p,p)};
+ if($("vf"))$("vf").onchange=function(){S.vf=this.value;render()};if($("cf"))$("cf").onchange=function(){S.cf=this.value;render()};if($("lg"))$("lg").onchange=function(){LANG=this.value};
+ if($("mic"))$("mic").onclick=function(){listen(voiceSearch)};
+ document.querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){if(!S.phone){S.tab="me";S.tmp="";render();toast("Login to apply for jobs");return}if(!S.profile){S.tab="me";render();toast("Save your profile before applying");return}if(S.apps.indexOf(Number(b.dataset.a))<0)S.apps.push(Number(b.dataset.a));save();render();toast("Application saved on this device")}});
+ document.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){if(!S.phone){S.tab="me";render();toast("Login to enrol");return}var id=Number(b.dataset.e);if(S.enrol.indexOf(id)<0)S.enrol.push(id);save();render();toast("Enrolment saved on this device")}});
+ document.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){var j=jobs.find(function(x){return x.id===Number(b.dataset.s)});if(j)say(j.title+". "+j.org+". "+j.village+". "+j.pay)}});
+ document.querySelectorAll("[data-sc]").forEach(function(b){b.onclick=function(){var c=courses.find(function(x){return x.id===Number(b.dataset.sc)});if(c)say(c.name+". "+c.centre+". "+c.dur+". "+c.cost)}});
+ document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){toast("Use WhatsApp to contact this group")}});
+ if($("msv"))$("msv").onclick=function(){var name=$("mn").value.trim();if(!name){toast("Enter your name");return}var skills=Array.from(document.querySelectorAll("#sk input:checked")).map(function(x){return x.value});S.profile={name:name,village:$("mv").value,skills:skills};save();render();toast("Profile saved")};
+ if($("pgo"))$("pgo").onclick=function(){var title=$("pt").value.trim(),org=$("po").value.trim(),pay=$("pp").value.trim(),phone=$("pw").value.replace(/\D/g,"");if(!title||!org||!pay){toast("Enter a title, organisation and pay");return}if(phone&&!/^\d{10,13}$/.test(phone)){toast("Enter a valid WhatsApp number");return}var j={id:Date.now(),title:title,org:org,village:$("pv").value,cat:$("ps").value,pay:pay,skills:[$("ps").value],wa:phone};jobs.unshift(j);save();S.tab="jobs";render();toast("Job added on this device")};
+}
+render();
+</script>
+</body>
+</html>
+
